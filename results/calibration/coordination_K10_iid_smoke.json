@@ -1,0 +1,678 @@
+{
+  "kind": "coordination_calibration",
+  "signature": {
+    "num_clients": 10,
+    "partition": "iid",
+    "dirichlet_beta": null,
+    "mad_scale": 1.4826,
+    "epsilon": 1e-08,
+    "alpha": 0.7,
+    "variance_window": "all",
+    "r_min": 3,
+    "group_log_base": 2,
+    "group_min": 2,
+    "kappa": 3.0,
+    "threshold_rule": "median+kappa*rawMAD",
+    "persistence_window": 3,
+    "sync_quantile": 0.05,
+    "sync_subsets": 200,
+    "gate_z": 3.0,
+    "max_group_share": 0.5
+  },
+  "trust_calibration_file": "results/calibration/K10_iid_smoke.json",
+  "trust_calibration_sha256": "763d36b8c42842a5a20643fdf14f81fe91e83f3eca9ecb55d2acbf98d41e73e5",
+  "config_hash_coordination": "eadf010ef7e8d14a6ae070317b66a929f728bcc6f0d89efeedb95101b6ee53ec",
+  "rounds": 30,
+  "density": {
+    "candidates": [
+      0.7,
+      0.75,
+      0.8,
+      0.85
+    ],
+    "false_group_rate": {
+      "0.70": 0.0,
+      "0.75": 0.0,
+      "0.80": 0.0,
+      "0.85": 0.0
+    },
+    "rounds_evaluated": 112,
+    "criterion": "smallest candidate with honest false-group rate <= 0.01",
+    "selected": 0.7,
+    "constraint_met": true,
+    "seeds": [
+      200,
+      201,
+      202,
+      203
+    ],
+    "warmup_rounds": 3,
+    "uses_attacker_labels": false,
+    "uses_test_data": false
+  },
+  "persistence": {
+    "window": 3,
+    "candidates": [
+      0.6666666666666666,
+      1.0
+    ],
+    "unit": "candidate dense group-round (rounds >= W); persistence only matters for groups that exist",
+    "criterion": "max candidate-group F1 subject to false-coordination rate <= 0.01 on non-true candidate groups; ties -> larger pi; full tie -> pi = 1.0",
+    "selection_source": "synthetic_validation",
+    "real_validation": {
+      "candidate_group_rounds": 1,
+      "true_candidate_group_rounds": 0,
+      "per_candidate": {
+        "0.6667": {
+          "confusion": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "candidate_group_rounds": 1,
+          "f1": 0.0,
+          "false_coordination_rate": 0.0
+        },
+        "1.0000": {
+          "confusion": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1
+          },
+          "candidate_group_rounds": 1,
+          "f1": 0.0,
+          "false_coordination_rate": 0.0
+        }
+      },
+      "m6_client_level_per_candidate_not_used_for_selection": {
+        "0.6667": {
+          "tp": 296,
+          "fp": 4,
+          "fn": 484,
+          "tn": 2216
+        },
+        "1.0000": {
+          "tp": 296,
+          "fp": 4,
+          "fn": 484,
+          "tn": 2216
+        }
+      },
+      "seeds": [
+        30,
+        31
+      ],
+      "scenarios": [
+        "A_single",
+        "B_independent",
+        "C_coordinated",
+        "D_on_off",
+        "E_stealthy"
+      ],
+      "per_run": [
+        {
+          "scenario": "A_single",
+          "seed": 30,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 30,
+              "tn": 270,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 30,
+              "tn": 270,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        {
+          "scenario": "A_single",
+          "seed": 31,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 30,
+              "tn": 268,
+              "fp": 2,
+              "fn": 0
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 30,
+              "tn": 268,
+              "fp": 2,
+              "fn": 0
+            }
+          }
+        },
+        {
+          "scenario": "B_independent",
+          "seed": 30,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 61,
+              "tn": 210,
+              "fp": 0,
+              "fn": 29
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 61,
+              "tn": 210,
+              "fp": 0,
+              "fn": 29
+            }
+          }
+        },
+        {
+          "scenario": "B_independent",
+          "seed": 31,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 55,
+              "tn": 210,
+              "fp": 0,
+              "fn": 35
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 55,
+              "tn": 210,
+              "fp": 0,
+              "fn": 35
+            }
+          }
+        },
+        {
+          "scenario": "C_coordinated",
+          "seed": 30,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 2,
+              "tn": 180,
+              "fp": 0,
+              "fn": 118
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 2,
+              "tn": 180,
+              "fp": 0,
+              "fn": 118
+            }
+          }
+        },
+        {
+          "scenario": "C_coordinated",
+          "seed": 31,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 0,
+              "tn": 179,
+              "fp": 1,
+              "fn": 120
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 0,
+              "tn": 179,
+              "fp": 1,
+              "fn": 120
+            }
+          }
+        },
+        {
+          "scenario": "D_on_off",
+          "seed": 30,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 44,
+              "tn": 240,
+              "fp": 0,
+              "fn": 16
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 44,
+              "tn": 240,
+              "fp": 0,
+              "fn": 16
+            }
+          }
+        },
+        {
+          "scenario": "D_on_off",
+          "seed": 31,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 51,
+              "tn": 239,
+              "fp": 1,
+              "fn": 9
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 51,
+              "tn": 239,
+              "fp": 1,
+              "fn": 9
+            }
+          }
+        },
+        {
+          "scenario": "E_stealthy",
+          "seed": 30,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 1,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 1
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 13,
+              "tn": 210,
+              "fp": 0,
+              "fn": 77
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 1,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 1
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 13,
+              "tn": 210,
+              "fp": 0,
+              "fn": 77
+            }
+          }
+        },
+        {
+          "scenario": "E_stealthy",
+          "seed": 31,
+          "pi=0.6667": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 10,
+              "tn": 210,
+              "fp": 0,
+              "fn": 80
+            }
+          },
+          "pi=1.0000": {
+            "candidate_groups": {
+              "candidate_group_rounds": 0,
+              "true_candidate_rounds": 0,
+              "confusion": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0
+              },
+              "f1": 0.0,
+              "false_coordination_rate": 0.0
+            },
+            "m6_client_confusion": {
+              "tp": 10,
+              "tn": 210,
+              "fp": 0,
+              "fn": 80
+            }
+          }
+        }
+      ]
+    },
+    "synthetic_validation": {
+      "per_candidate": {
+        "0.6667": {
+          "confusion": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 12,
+            "tn": 4
+          },
+          "candidate_group_rounds": 20,
+          "f1": 0.4,
+          "false_coordination_rate": 0.0
+        },
+        "1.0000": {
+          "confusion": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 12,
+            "tn": 4
+          },
+          "candidate_group_rounds": 20,
+          "f1": 0.4,
+          "false_coordination_rate": 0.0
+        }
+      },
+      "rounds": 12,
+      "dim": 200,
+      "seeds": [
+        30,
+        31
+      ],
+      "generator": "fdia.validation.synthetic_persistence",
+      "true_candidates_failing_each_condition": {
+        "0.6667": {
+          "true_candidate_rounds": 16,
+          "coord_3_persistence": 0,
+          "coord_4_sync": 12,
+          "gate": 0
+        },
+        "1.0000": {
+          "true_candidate_rounds": 16,
+          "coord_3_persistence": 6,
+          "coord_4_sync": 12,
+          "gate": 0
+        }
+      },
+      "per_run": [
+        {
+          "seed": 30,
+          "true_pattern": "persistent",
+          "accidental_pattern": "two_round",
+          "accidental_rounds": [
+            6,
+            7
+          ],
+          "pi=0.6667": {
+            "candidate_group_rounds": 12,
+            "true_candidate_rounds": 10,
+            "confusion": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 6,
+              "tn": 2
+            },
+            "f1": 0.5714285714285715,
+            "false_coordination_rate": 0.0
+          },
+          "pi=1.0000": {
+            "candidate_group_rounds": 12,
+            "true_candidate_rounds": 10,
+            "confusion": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 6,
+              "tn": 2
+            },
+            "f1": 0.5714285714285715,
+            "false_coordination_rate": 0.0
+          }
+        },
+        {
+          "seed": 31,
+          "true_pattern": "intermittent",
+          "accidental_pattern": "two_round",
+          "accidental_rounds": [
+            9,
+            10
+          ],
+          "pi=0.6667": {
+            "candidate_group_rounds": 8,
+            "true_candidate_rounds": 6,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "tn": 2
+            },
+            "f1": 0.0,
+            "false_coordination_rate": 0.0
+          },
+          "pi=1.0000": {
+            "candidate_group_rounds": 8,
+            "true_candidate_rounds": 6,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "tn": 2
+            },
+            "f1": 0.0,
+            "false_coordination_rate": 0.0
+          }
+        }
+      ]
+    },
+    "selected": 1.0,
+    "tie": true,
+    "constraint_met": true,
+    "uses_validation_labels": true,
+    "uses_test_data": false
+  }
+}

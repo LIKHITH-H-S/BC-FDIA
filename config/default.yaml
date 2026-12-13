@@ -1,0 +1,179 @@
+# Default configuration — Blockchain-Enabled Trust-Aware FL for FDIA Detection
+# Phase P0 scope: dataset, split, scaling, partitioning, attack generator, ground truth.
+# Tags: [DOC] project documents, [GUIDE] guide's notes, [REC] lead's recommendation.
+# Every experimental value lives here or in an overlay file; source code holds none.
+
+schema_version: 1
+wording: "FDIA detection under controlled/simulated attack scenarios on the supplied smart-grid dataset"
+
+dataset:                                   # [DOC] Kaggle power-system data
+  path: data/raw/ExpandedDataSet_1.xlsx
+  sheet: 0
+  expected_rows: 5000
+  expected_columns: 18
+  expected_unique_rows: 1000               # [REC] 4,000 exact duplicates removed
+  dedupe: keep_first                       # [REC]
+  feature_columns:                         # 15 model features [REC]
+    - "Voltage (V)"
+    - "Current (A)"
+    - "Power Factor (PF)"
+    - "Frequency (Hz)"
+    - "Transformer Load (%)"
+    - "Reactive Power (kVAR)"
+    - "Active Power (kW)"
+    - "Harmonic Distortion (%)"
+    - "Battery Storage Level (%)"
+    - "Smart Meter Readings (kWh)"
+    - "Outage Frequency (events/year)"
+    - "Mean Time Between Failures (MTBF in hours)"
+    - "Previous Fault Occurrences (count)"
+    - "Load Variability Index"
+    - "Grid Interconnection Status"
+  drop_columns: ["Unnamed: 15"]            # [REC] empty column
+  metadata_columns: ["Fault Type", "Failure Risk"]   # [REC] metadata only, never FDIA labels
+  # Features FDIA primitives may alter. "continuous" = all features except binary ones listed below.
+  attack_features: continuous              # [REC]
+  binary_features: ["Grid Interconnection Status"]
+
+split:                                     # [REC] one fixed split reused by every simulation
+  train: 700
+  val: 150
+  test: 150
+  data_seed: 0
+
+scaling:                                   # [REC] nominal min-max, frozen
+  method: minmax_nominal
+  ranges_file: config/nominal_ranges.yaml  # derived once from the training split, then frozen
+
+partition:
+  mode: iid                                # iid [DOC: D2] | non_iid [REC]
+  dirichlet_beta: 0.5                      # [REC]
+  dirichlet_key: "Fault Type"              # [REC] metadata column used only for partitioning
+  missing_key_label: "None"                # blank Fault Type = no fault [REC]
+  min_samples_per_client: 10               # [REC] non-IID resampling floor
+  max_resample: 1000                       # [REC]
+  allowed_num_clients: [5, 10, 20]         # [REC] unsupported K is an error
+
+examples:                                  # labelled FDIA examples at honest clients (y = 1) [REC]
+  rho: 0.5
+  primitives: [scaling, additive, stealthy]
+
+eval_sets:                                 # validation/test: clean + one injected copy per primitive [REC]
+  primitives: [scaling, additive, stealthy]
+  balanced_per_primitive: 50
+
+fl:                                        # Phase P1 federated-learning core [REC values]
+  num_clients: 10
+  rounds: 30
+  local_epochs: 2
+  learning_rate: 0.005
+  batch_size: 16
+  optimizer: adam
+  model: mlp                               # 15 -> 32 -> 16 -> 1, sigmoid output
+  loss: bce
+  hidden_layers: [32, 16]
+  aggregation: fedavg                      # M1; trust-aware rules arrive in later phases
+  n_samples_cap_factor: 2.0                # rule C only (P5); M1 uses raw n_k
+  participation: 1.0
+  missing_client_policy: error             # error | renormalize (standard FedAvg over participants)
+  device: cpu
+  torch_threads: 1
+  save_updates: true
+  save_global_models: true
+
+attack:                                    # mechanisms [DOC: D2] + [GUIDE]; values [REC]
+  type: none                               # none|scaling|additive|stealthy|mixed|on_off|coordinated
+  base_primitive: null                     # primitive for on_off / coordinated; random_per_attacker for mixed
+  attacker_fraction: 0.0
+  num_attackers: null                      # overrides fraction when set
+  attacker_ids: null                       # explicit list of client ids, overrides both
+  mode: conceal_labels                     # conceal_labels (main) | falsify_all [DOC: D2 comparison]
+  poison_assembly: replace                 # [CHANGE] replace (main: n_k unchanged) | append (sensitivity only)
+  beta_poison: 1.0                         # proportion of the client's base records poisoned while active
+  start_round: 1
+  end_round: null                          # null = until the last round
+  scaling: {s_lo: 2.0, s_hi: 4.0}          # [DOC: D2]
+  additive: {mode: relative, mu: 0.25, sigma: 0.10, raw_mu: 5.0, raw_sigma: 2.0}   # raw values [DOC: D2]
+  stealthy: {eta: 0.15, direction: null, poison_delta: per_attacker}   # concept [GUIDE]
+  on_off: {p_on: 1, p_off: 1, phase: random}                           # pattern [GUIDE]
+  coordinated: {group_size: null, num_groups: 1, jitter: 0.01, on_off: false}
+
+coordination:                              # P3 coordinated-attack detection (observer only; FedAvg unchanged)
+  group_log_base: 2                        # [GUIDE rule, REC base] g_min = max(2, ceil(log2 K)): K=5->3, 10->4, 20->5
+  group_min: 2
+  kappa: 3.0                               # [CHANGE] theta_sim = median(s) + kappa * MAD(s), raw MAD, pairs i<j
+  kappa_sensitivity: [2.5, 3.0, 3.5]
+  density_candidates: [0.70, 0.75, 0.80, 0.85]   # [GUIDE] range; selection [REC] honest-only
+  density_max_false_rate: 0.01
+  density_threshold: null                  # null -> coordination calibration file
+  persistence_window: 3                    # [GUIDE] W = 3
+  pi_candidates: [0.6666666666666666, 1.0] # [REC] selected on validation seeds
+  pi_max_false_coordination: 0.01          # [REC] criterion on candidate group-rounds (validation only)
+  pi_synthetic_rounds: 12                  # [REC] synthetic persistence validation suite (see validation/)
+  pi_synthetic_dim: 200
+  persistence_pi: null                     # null -> coordination calibration file
+  sync_quantile: 0.05                      # [REC] 5th percentile of random-subset std(z)
+  sync_subsets: 200
+  gate_z: 3.0                              # [REC] group mean update z vs non-members
+  gate_mad_scale: 1.4826
+  gate_epsilon: 1.0e-8
+  max_group_share: 0.5                     # [REC] group <= 50% of clients
+  calibration_file: null
+  validation_seeds: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+  validation_scenarios: [A_single, B_independent, C_coordinated, D_on_off, E_stealthy]
+
+evaluation:
+  decision_threshold: 0.5                  # [REC] record-level positive when p >= 0.5
+
+trust:                                     # P2 server-side trust layer (aggregation stays FedAvg in P2)
+  methods: [M2, M3, M4, M5]
+  mad_scale: 1.4826                        # [REC] robust z: (d - median d) / (1.4826 * MAD + epsilon)
+  epsilon: 1.0e-8                          # [REC]
+  alpha: 0.7                               # [GUIDE] T_mem = alpha * T_mem_prev + (1 - alpha) * T_cur
+  memory_init: first_observation           # [REC]
+  variance_window: all                     # [GUIDE] all completed rounds; an integer is a sensitivity option
+  r_min: 3                                 # [REC] variance rule applies after 3 completed rounds
+  calibration_file: null                   # e.g. results/calibration/K10_iid.json
+
+gnn:                                       # P4 client-level GCN [DOC: R GNN; design REC]
+  hidden: 32
+  dropout: 0.3
+  lr: 0.01
+  weight_decay: 0.0005
+  max_epochs: 300
+  patience: 20
+  batch_graphs: 32
+  p_thr_max_fpr: 0.05                      # p_thr = max validation F1 subject to FPR <= 0.05
+  p_susp: 0.3
+  train_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+  val_seeds: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+  test_seeds: [100, 101, 102, 103, 104]
+  shifted_test_seeds: [105, 106, 107, 108, 109]
+  scenarios_fixed: [A_single, C_coordinated, C_sub]
+  scenarios_swept: [B_independent, D_on_off, E_stealthy]
+  fractions: [0.1, 0.2, 0.3, 0.4]
+  partitions: [iid, non_iid]
+  workers: 2
+
+calibration:                               # [REC] honest-only threshold calibration
+  seeds: [200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219]
+  rounds: null                             # null = fl.rounds
+  warmup_rounds: 3
+  quantiles: {T_min: 0.01, T_susp: 0.05, tau_var: 0.99, tau_var_susp: 0.95}
+  candidate_quantiles: [0.005, 0.01, 0.025, 0.05, 0.10, 0.90, 0.95, 0.975, 0.99, 0.995]
+
+seeds:                                     # [REC] independent streams, disjoint role ranges
+  run_seed: 100
+  overrides: {partition: null, examples: null, attack: null, init: null, train: null, eval: null, coordination: null, gnn: null}
+  roles:
+    calibration: [200, 219]
+    gnn_train: [0, 29]
+    validation: [30, 39]
+    test: [100, 104]
+    shifted_test: [105, 109]
+    live: [900, 999]
+
+run:
+  role: test
+  scenario: null
+  output_dir: results

@@ -1,0 +1,266 @@
+{
+ "schema": "fdia-p17-matrix-v1",
+ "smoke": false,
+ "dimensions": {
+  "scenarios": [
+   "B_independent",
+   "D_on_off",
+   "E_stealthy",
+   "A_single",
+   "C_coordinated",
+   "C_sub",
+   "F_majority"
+  ],
+  "fractions": [
+   0.2,
+   0.3,
+   0.4
+  ],
+  "client_counts": [
+   5,
+   10,
+   15,
+   20
+  ],
+  "partitions": [
+   "iid",
+   "non_iid"
+  ],
+  "seeds": [
+   100,
+   101,
+   102
+  ]
+ },
+ "scenario_mapping": {
+  "source": "config/scenarios/ -- the project's own canonical definitions",
+  "fraction_swept": {
+   "B_independent": [
+    0.2,
+    0.3,
+    0.4
+   ],
+   "D_on_off": [
+    0.2,
+    0.3,
+    0.4
+   ],
+   "E_stealthy": [
+    0.2,
+    0.3,
+    0.4
+   ]
+  },
+  "attacker_count_pinned": {
+   "A_single": 1,
+   "C_coordinated": 4,
+   "C_sub": 3
+  },
+  "fixed_fraction": {
+   "F_majority": 0.6
+  },
+  "why_pinned_scenarios_are_not_swept": "resolve_num_attackers prefers an explicit count over a fraction, so sweeping one over A_single, C_coordinated or C_sub would produce identical runs",
+  "why_f_majority_is_not_swept": "its canonical definition fixes attacker_fraction at 0.60; the fraction applies, it is simply not swept"
+ },
+ "methods": {
+  "centralized": "no aggregation (one model)",
+  "fedavg": "alpha_k = n_k / sum_j n_j",
+  "fedavg_trust": "alpha_k = T_k / sum_j T_j",
+  "proposed": "S_k = T_k (1 - P_k); alpha_k = S_k / sum_j S_j"
+ },
+ "scenario_fraction_cells": 13,
+ "configurations": 312,
+ "method_runs": 1248,
+ "client_counts_requiring_an_override": [
+  15
+ ],
+ "client_count_override": {
+  "counts": [
+   15
+  ],
+  "setting": "partition.allowed_num_clients",
+  "why": "the project's configuration lists [5, 10, 20]; the architecture supports 1-20, so the extra count is admitted by an explicit override recorded in every affected run"
+ },
+ "degeneracy_rule": {
+  "condition": "attacker_count > client_count / 2",
+  "reason": "attacker_majority",
+  "effect": "metadata only: the experiment, the attack, the aggregation and the GNN are unchanged, and the run stays in the raw results"
+ },
+ "notes": [],
+ "degenerate_configurations": {
+  "count": 36,
+  "primary_configurations": 276,
+  "experiment_ids": [
+   "C_coordinated_pinned_K5_iid_s100",
+   "C_coordinated_pinned_K5_iid_s101",
+   "C_coordinated_pinned_K5_iid_s102",
+   "C_coordinated_pinned_K5_non_iid_s100",
+   "C_coordinated_pinned_K5_non_iid_s101",
+   "C_coordinated_pinned_K5_non_iid_s102",
+   "C_sub_pinned_K5_iid_s100",
+   "C_sub_pinned_K5_iid_s101",
+   "C_sub_pinned_K5_iid_s102",
+   "C_sub_pinned_K5_non_iid_s100",
+   "C_sub_pinned_K5_non_iid_s101",
+   "C_sub_pinned_K5_non_iid_s102",
+   "F_majority_f60_K5_iid_s100",
+   "F_majority_f60_K5_iid_s101",
+   "F_majority_f60_K5_iid_s102",
+   "F_majority_f60_K5_non_iid_s100",
+   "F_majority_f60_K5_non_iid_s101",
+   "F_majority_f60_K5_non_iid_s102",
+   "F_majority_f60_K10_iid_s100",
+   "F_majority_f60_K10_iid_s101",
+   "F_majority_f60_K10_iid_s102",
+   "F_majority_f60_K10_non_iid_s100",
+   "F_majority_f60_K10_non_iid_s101",
+   "F_majority_f60_K10_non_iid_s102",
+   "F_majority_f60_K15_iid_s100",
+   "F_majority_f60_K15_iid_s101",
+   "F_majority_f60_K15_iid_s102",
+   "F_majority_f60_K15_non_iid_s100",
+   "F_majority_f60_K15_non_iid_s101",
+   "F_majority_f60_K15_non_iid_s102",
+   "F_majority_f60_K20_iid_s100",
+   "F_majority_f60_K20_iid_s101",
+   "F_majority_f60_K20_iid_s102",
+   "F_majority_f60_K20_non_iid_s100",
+   "F_majority_f60_K20_non_iid_s101",
+   "F_majority_f60_K20_non_iid_s102"
+  ]
+ },
+ "executed_this_invocation": {
+  "schema": "fdia-p17-matrix-v1",
+  "smoke": false,
+  "dimensions": {
+   "scenarios": [
+    "B_independent",
+    "D_on_off",
+    "E_stealthy",
+    "A_single",
+    "C_coordinated",
+    "C_sub",
+    "F_majority"
+   ],
+   "fractions": [
+    0.2,
+    0.3,
+    0.4
+   ],
+   "client_counts": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "partitions": [
+    "iid",
+    "non_iid"
+   ],
+   "seeds": [
+    100,
+    101,
+    102
+   ]
+  },
+  "scenario_mapping": {
+   "source": "config/scenarios/ -- the project's own canonical definitions",
+   "fraction_swept": {
+    "B_independent": [
+     0.2,
+     0.3,
+     0.4
+    ],
+    "D_on_off": [
+     0.2,
+     0.3,
+     0.4
+    ],
+    "E_stealthy": [
+     0.2,
+     0.3,
+     0.4
+    ]
+   },
+   "attacker_count_pinned": {
+    "A_single": 1,
+    "C_coordinated": 4,
+    "C_sub": 3
+   },
+   "fixed_fraction": {
+    "F_majority": 0.6
+   },
+   "why_pinned_scenarios_are_not_swept": "resolve_num_attackers prefers an explicit count over a fraction, so sweeping one over A_single, C_coordinated or C_sub would produce identical runs",
+   "why_f_majority_is_not_swept": "its canonical definition fixes attacker_fraction at 0.60; the fraction applies, it is simply not swept"
+  },
+  "methods": {
+   "centralized": "no aggregation (one model)",
+   "fedavg": "alpha_k = n_k / sum_j n_j",
+   "fedavg_trust": "alpha_k = T_k / sum_j T_j",
+   "proposed": "S_k = T_k (1 - P_k); alpha_k = S_k / sum_j S_j"
+  },
+  "scenario_fraction_cells": 13,
+  "configurations": 312,
+  "method_runs": 1248,
+  "client_counts_requiring_an_override": [
+   15
+  ],
+  "client_count_override": {
+   "counts": [
+    15
+   ],
+   "setting": "partition.allowed_num_clients",
+   "why": "the project's configuration lists [5, 10, 20]; the architecture supports 1-20, so the extra count is admitted by an explicit override recorded in every affected run"
+  },
+  "degeneracy_rule": {
+   "condition": "attacker_count > client_count / 2",
+   "reason": "attacker_majority",
+   "effect": "metadata only: the experiment, the attack, the aggregation and the GNN are unchanged, and the run stays in the raw results"
+  },
+  "notes": [],
+  "degenerate_configurations": {
+   "count": 36,
+   "primary_configurations": 276,
+   "experiment_ids": [
+    "C_coordinated_pinned_K5_iid_s100",
+    "C_coordinated_pinned_K5_iid_s101",
+    "C_coordinated_pinned_K5_iid_s102",
+    "C_coordinated_pinned_K5_non_iid_s100",
+    "C_coordinated_pinned_K5_non_iid_s101",
+    "C_coordinated_pinned_K5_non_iid_s102",
+    "C_sub_pinned_K5_iid_s100",
+    "C_sub_pinned_K5_iid_s101",
+    "C_sub_pinned_K5_iid_s102",
+    "C_sub_pinned_K5_non_iid_s100",
+    "C_sub_pinned_K5_non_iid_s101",
+    "C_sub_pinned_K5_non_iid_s102",
+    "F_majority_f60_K5_iid_s100",
+    "F_majority_f60_K5_iid_s101",
+    "F_majority_f60_K5_iid_s102",
+    "F_majority_f60_K5_non_iid_s100",
+    "F_majority_f60_K5_non_iid_s101",
+    "F_majority_f60_K5_non_iid_s102",
+    "F_majority_f60_K10_iid_s100",
+    "F_majority_f60_K10_iid_s101",
+    "F_majority_f60_K10_iid_s102",
+    "F_majority_f60_K10_non_iid_s100",
+    "F_majority_f60_K10_non_iid_s101",
+    "F_majority_f60_K10_non_iid_s102",
+    "F_majority_f60_K15_iid_s100",
+    "F_majority_f60_K15_iid_s101",
+    "F_majority_f60_K15_iid_s102",
+    "F_majority_f60_K15_non_iid_s100",
+    "F_majority_f60_K15_non_iid_s101",
+    "F_majority_f60_K15_non_iid_s102",
+    "F_majority_f60_K20_iid_s100",
+    "F_majority_f60_K20_iid_s101",
+    "F_majority_f60_K20_iid_s102",
+    "F_majority_f60_K20_non_iid_s100",
+    "F_majority_f60_K20_non_iid_s101",
+    "F_majority_f60_K20_non_iid_s102"
+   ]
+  },
+  "resume": true,
+  "limit": null
+ }
+}

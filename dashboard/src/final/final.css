@@ -1,0 +1,99 @@
+/* Styles for the final research evaluation surface only.
+ *
+ * Every selector is namespaced with `final-`, so nothing in the shared stylesheet is redefined and the
+ * existing dashboards are unaffected. No value here is an experimental result; this file is layout only.
+ */
+
+.final-sub { margin-top: .9rem; }
+
+.final-headline { margin-top: .9rem; border-left: 3px solid #49c17a; }
+.final-claim { font-size: 1.02rem; line-height: 1.5; margin: .2rem 0 .5rem; }
+
+.final-caution { margin-top: .9rem; border-left: 3px solid #e5b94e; }
+
+.final-banner {
+  border: 1px solid #3a4150;
+  border-left: 3px solid #6aa9ff;
+  border-radius: 4px;
+  padding: .6rem .8rem;
+  margin-bottom: .9rem;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+/* Missing evidence. Deliberately plain: a marker, not an alarm. */
+.final-unavailable {
+  border: 1px dashed #5a6273;
+  border-radius: 4px;
+  padding: .5rem .7rem;
+  margin: .6rem 0;
+}
+.final-unavailable-hd { font-size: .86rem; font-weight: 600; margin-bottom: .2rem; }
+.final-marker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .72rem;
+  letter-spacing: .02em;
+  opacity: .75;
+  margin-top: .3rem;
+}
+.final-unavailable-list { display: grid; gap: .4rem; }
+
+/* Method table families */
+table.final-methods td, table.final-methods th { vertical-align: top; }
+tr.final-family td {
+  font-size: .76rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  opacity: .7;
+  padding-top: .7rem;
+}
+tr.final-proposed { background: rgba(73, 193, 122, .07); }
+.final-proposed-box { border-left: 2px solid #49c17a; padding-left: .6rem; }
+
+/* The two-step ablation ladder */
+.final-ladder { margin: .8rem 0; display: grid; gap: .2rem; justify-items: start; }
+.final-step {
+  border: 1px solid #3a4150;
+  border-radius: 4px;
+  padding: .4rem .8rem;
+  font-weight: 600;
+}
+.final-step-end { border-color: #49c17a; }
+.final-rung { display: flex; gap: .7rem; align-items: flex-start; padding: .2rem 0 .2rem 1rem; }
+.final-rung-arrow { font-size: 1.1rem; opacity: .6; line-height: 1.4; }
+.final-rung-name { font-weight: 600; }
+.final-rung-components { max-width: 46rem; }
+.final-rung-delta { margin-top: .2rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.final-total { margin-top: .7rem; }
+
+/* Signed difference bar */
+.final-delta { margin: .6rem 0; max-width: 30rem; }
+.final-axis, .final-zero-line { stroke: #5a6273; stroke-width: 1; }
+.final-bar { fill: #6aa9ff; }
+.final-bar.final-pos { fill: #49c17a; }
+.final-bar.final-neg { fill: #e46a6a; }
+.final-bar.final-zero { fill: #9aa3b2; }
+.final-ci { stroke: #e5e9f0; stroke-width: 1.5; }
+.final-tick { fill: #9aa3b2; font-size: 9px; }
+
+/* Provenance footer */
+.final-source { margin-top: 1rem; opacity: .9; }
+.final-source summary { cursor: pointer; font-size: .84rem; }
+.final-source ul { margin: .3rem 0 .3rem 1rem; padding: 0; }
+
+/* Confusion matrix (per method, pooled counts from the frozen payload) */
+.final-cm-hd { margin-top: 1.4rem; }
+.final-cm-wrap { margin-top: .6rem; }
+.final-cm .hd { align-items: baseline; }
+.final-cm-grid { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+.final-cm-grid th, .final-cm-grid td { padding: .3rem .4rem; text-align: center; font-size: .82rem; }
+.final-cm-grid thead th { color: #9aa3b2; font-weight: 500; letter-spacing: .02em; }
+.final-cm-top { border-bottom: 1px solid #343b4a; }
+.final-cm-side { color: #9aa3b2; font-weight: 500; text-align: right; white-space: nowrap; }
+.final-cm-corner { border: 0; }
+.final-cm-cell { border: 1px solid #343b4a; }
+.final-cm-right { background: rgba(73, 193, 122, .10); }
+.final-cm-wrong { background: rgba(228, 106, 106, .10); }
+.final-cm-k { display: block; font-size: .68rem; color: #9aa3b2; letter-spacing: .06em; }
+.final-cm-v { display: block; font-variant-numeric: tabular-nums; font-size: 1.02rem; }
+.final-cm-tot { color: #9aa3b2; font-variant-numeric: tabular-nums; }

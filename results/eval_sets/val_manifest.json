@@ -1,0 +1,29 @@
+{
+  "split": "val",
+  "original_held_out_records": 150,
+  "derived_attack_records": 450,
+  "total_evaluation_records": 600,
+  "independent_samples": 150,
+  "derived_per_primitive": {
+    "additive": 150,
+    "scaling": 150,
+    "stealthy": 150
+  },
+  "balanced_subset": {
+    "records": 300,
+    "original": 150,
+    "derived_attack": 150
+  },
+  "scopes": {
+    "original": "the 150 original held-out records only (all clean, y = 0)",
+    "derived_attack": "the 450 derived attacked copies only (y = 1), 150 per primitive",
+    "full": "all 600 evaluation records: 150 originals + 450 derived attacked copies",
+    "balanced": "headline subset: 150 originals + 50 derived copies per primitive (150), 300 records"
+  },
+  "rules": [
+    "derived attacked copies are evaluation artefacts derived from held-out originals, not new samples",
+    "neither originals nor derived copies ever enter client training",
+    "dataset-size claims count original records only",
+    "every metric must state its scope: original | derived_attack | full | balanced"
+  ]
+}

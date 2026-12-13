@@ -1,0 +1,372 @@
+{
+ "schema": "fdia-p17-evidence-audit-v1",
+ "kind": "evidence and ablation audit of the frozen 312-configuration experiment",
+ "read_only": "no experiment was run; no artifact was modified",
+ "final_architecture": {
+  "trust": "voltage trust, T_k = 1/(1+D_k), D_k = mean|V_i - 230| over the client's own local training records (Step 1)",
+  "similarity": "5-round rolling pairwise cosine over dW (Step 2)",
+  "graph": "dynamic weighted client graph, eligibility >= 0.30 inclusive, per-source top-K = min(4, K-1) (Step 3)",
+  "gnn": "client-level 2-layer edge-weighted GCN on exactly 3 node features [T_k, ||dW_k||2, recent_similarity_k] (Step 4)",
+  "aggregation": "S_k = T_k (1 - P_k), alpha_k = S_k / sum_j S_j; no n_k, no cap, no hard exclusion (Step 5)"
+ },
+ "superseded_components": {
+  "trust": "update-deviation trust 1/(1+d) on the median update distance, with robust z/MAD, trust memory (alpha = 0.7), trust variance, stability and reliability, and threshold-based exclusion",
+  "similarity": "cosine inside the coordination detector, with no rolling window",
+  "graph": "fixed `similarity > 0.8`, or `median + kappa * MAD`, inside the coordination detector",
+  "gnn": "12-feature GNN (G8 on P3 indicators, or G7 with the coordination features zeroed)",
+  "aggregation": "a_k = 1[k in S] * min(n_k, 2 * median_j n_j) * trust_k * (1 - p_k), normalised over the surviving set S, with hard exclusion and a weight cap"
+ },
+ "what_the_four_methods_wire": {
+  "centralized": {
+   "federated": false,
+   "trust": null,
+   "similarity": null,
+   "graph": null,
+   "gnn": null,
+   "aggregation": "none (one model on the pooled client data)"
+  },
+  "fedavg": {
+   "federated": true,
+   "trust": null,
+   "similarity": null,
+   "graph": null,
+   "gnn": null,
+   "aggregation": "alpha_k = n_k / sum_j n_j",
+   "note": "no decider is constructed at all, so no trust, graph, GNN or exclusion can touch it"
+  },
+  "fedavg_trust": {
+   "federated": true,
+   "trust": "voltage trust, T_k = 1/(1+D_k), D_k = mean|V_i - 230| over the client's own local training records (Step 1)",
+   "similarity": null,
+   "graph": null,
+   "gnn": null,
+   "aggregation": "alpha_k = T_k / sum_j T_j",
+   "note": "voltage_trust=True, rolling_similarity=False, client_gnn=False, trust_only=True"
+  },
+  "proposed": {
+   "federated": true,
+   "trust": "voltage trust, T_k = 1/(1+D_k), D_k = mean|V_i - 230| over the client's own local training records (Step 1)",
+   "similarity": "5-round rolling pairwise cosine over dW (Step 2)",
+   "graph": "dynamic weighted client graph, eligibility >= 0.30 inclusive, per-source top-K = min(4, K-1) (Step 3)",
+   "gnn": "client-level 2-layer edge-weighted GCN on exactly 3 node features [T_k, ||dW_k||2, recent_similarity_k] (Step 4)",
+   "aggregation": "S_k = T_k (1 - P_k), alpha_k = S_k / sum_j S_j; no n_k, no cap, no hard exclusion (Step 5)",
+   "note": "voltage_trust=True, rolling_similarity=True, client_gnn=True"
+  }
+ },
+ "valid_ablation_steps": {
+  "step_1_voltage_trust": {
+   "contrast": "fedavg_trust - fedavg",
+   "isolates": "voltage trust as the aggregation weight, against sample-count weighting",
+   "confound": "the signal and the rule change together; a client cannot be weighted by trust without trust existing, so this is the smallest step the architecture admits, not a pure signal swap",
+   "result": {
+    "mean_difference": 0.009229015121460257,
+    "median_difference": 0.002911208151382849,
+    "std": 0.03217300012934456,
+    "better_pct": 55.072463768115945,
+    "tied_pct": 12.318840579710146,
+    "worse_pct": 32.608695652173914,
+    "cliffs_delta": 0.2246376811594203,
+    "wilcoxon_p": 6.190944775618679e-06
+   },
+   "cell_level": {
+    "units": 92,
+    "metric": "f1",
+    "mean_difference": 0.00922901512146026,
+    "ci95": [
+     0.005005633436915978,
+     0.013452396806004543
+    ],
+    "largest_absolute_bound": 0.013452396806004543,
+    "wilcoxon_p": 6.620946699749946e-05,
+    "caveat": "the 92 cells share one 1,000-record dataset and one fixed 150-record test split, so this interval is narrower than a truly independent sample would give; it is a descriptive bound, not a pre-registered equivalence test"
+   }
+  },
+  "step_2_detection_subsystem": {
+   "contrast": "proposed - fedavg_trust",
+   "isolates": "the rolling cosine, the dynamic graph, the 3-feature GNN and the (1 - P_k) factor, AS ONE BUNDLE",
+   "confound": "four components move together; nothing in the frozen experiment separates them",
+   "result": {
+    "mean_difference": 0.03195276075544118,
+    "median_difference": 0.005064843158553101,
+    "std": 0.05774562351756336,
+    "better_pct": 59.42028985507246,
+    "tied_pct": 11.594202898550725,
+    "worse_pct": 28.985507246376812,
+    "cliffs_delta": 0.30434782608695654,
+    "wilcoxon_p": 3.314661481047892e-14
+   },
+   "cell_level": {
+    "units": 92,
+    "metric": "f1",
+    "mean_difference": 0.03195276075544117,
+    "ci95": [
+     0.021742473551722038,
+     0.0421630479591603
+    ],
+    "largest_absolute_bound": 0.0421630479591603,
+    "wilcoxon_p": 2.6914138427059005e-07,
+    "caveat": "the 92 cells share one 1,000-record dataset and one fixed 150-record test split, so this interval is narrower than a truly independent sample would give; it is a descriptive bound, not a pre-registered equivalence test"
+   }
+  },
+  "decomposition_of_the_total": {
+   "proposed_minus_fedavg_f1": 0.04118177587690144,
+   "attributable_to_step_1_voltage_trust": 0.009229015121460257,
+   "attributable_to_step_2_detection_bundle": 0.03195276075544118,
+   "sums_exactly": true,
+   "share_step_1_pct": 22.410435016321735,
+   "share_step_2_pct": 77.58956498367826,
+   "note": "the two steps add to the total exactly because the mean is linear; this is arithmetic, not an interaction analysis, and it does not show that the components are independent"
+  }
+ },
+ "not_isolated_by_any_valid_experiment": [
+  "the 5-round rolling cosine on its own (no run uses the final graph and GNN with a single-round or differently-windowed similarity)",
+  "the dynamic graph on its own (no run varies the 0.30 eligibility threshold or the top-K = min(4, K-1) rule inside the final architecture)",
+  "the 3-feature GNN on its own (no run replaces P_k with a constant, a random value or a non-graph classifier while keeping everything else)",
+  "the aggregation rule separately from the signals it consumes",
+  "any leave-one-component-out variant of the FINAL architecture"
+ ],
+ "contrasts": {
+  "trust_only_vs_fedavg": {
+   "treatment": "fedavg_trust",
+   "control": "fedavg",
+   "n_configurations": 276,
+   "accuracy": {
+    "mean_difference": 0.009794685990338168,
+    "median_difference": 0.0033333333333332993,
+    "std": 0.03663081051149868,
+    "better_pct": 51.81159420289855,
+    "tied_pct": 19.565217391304348,
+    "worse_pct": 28.6231884057971,
+    "cliffs_delta": 0.2318840579710145,
+    "wilcoxon_p": 3.310514671806283e-07
+   },
+   "precision": {
+    "mean_difference": 0.013920644628658932,
+    "median_difference": 0.0,
+    "std": 0.06626956620916814,
+    "better_pct": 36.95652173913043,
+    "tied_pct": 24.637681159420293,
+    "worse_pct": 38.405797101449274,
+    "cliffs_delta": -0.014492753623188406,
+    "wilcoxon_p": 0.6773655638795351
+   },
+   "recall": {
+    "mean_difference": -0.0022463768115942016,
+    "median_difference": 0.0,
+    "std": 0.0588642170374399,
+    "better_pct": 46.01449275362319,
+    "tied_pct": 17.753623188405797,
+    "worse_pct": 36.231884057971016,
+    "cliffs_delta": 0.09782608695652174,
+    "wilcoxon_p": 0.10285042293254494
+   },
+   "f1": {
+    "mean_difference": 0.009229015121460257,
+    "median_difference": 0.002911208151382849,
+    "std": 0.03217300012934456,
+    "better_pct": 55.072463768115945,
+    "tied_pct": 12.318840579710146,
+    "worse_pct": 32.608695652173914,
+    "cliffs_delta": 0.2246376811594203,
+    "wilcoxon_p": 6.190944775618679e-06
+   }
+  },
+  "proposed_vs_trust_only": {
+   "treatment": "proposed",
+   "control": "fedavg_trust",
+   "n_configurations": 276,
+   "accuracy": {
+    "mean_difference": 0.016980676328502416,
+    "median_difference": 0.0033333333333332993,
+    "std": 0.030453508679533985,
+    "better_pct": 59.05797101449275,
+    "tied_pct": 14.855072463768115,
+    "worse_pct": 26.08695652173913,
+    "cliffs_delta": 0.32971014492753625,
+    "wilcoxon_p": 4.267531407659489e-15
+   },
+   "precision": {
+    "mean_difference": -0.011235538992519107,
+    "median_difference": -0.0008270455302094026,
+    "std": 0.020893872378903215,
+    "better_pct": 26.44927536231884,
+    "tied_pct": 13.768115942028986,
+    "worse_pct": 59.78260869565217,
+    "cliffs_delta": -0.3333333333333333,
+    "wilcoxon_p": 1.0205063007117891e-13
+   },
+   "recall": {
+    "mean_difference": 0.042004830917874394,
+    "median_difference": 0.00666666666666671,
+    "std": 0.0716535321072594,
+    "better_pct": 54.347826086956516,
+    "tied_pct": 17.02898550724638,
+    "worse_pct": 28.6231884057971,
+    "cliffs_delta": 0.2572463768115942,
+    "wilcoxon_p": 2.426993207863851e-13
+   },
+   "f1": {
+    "mean_difference": 0.03195276075544118,
+    "median_difference": 0.005064843158553101,
+    "std": 0.05774562351756336,
+    "better_pct": 59.42028985507246,
+    "tied_pct": 11.594202898550725,
+    "worse_pct": 28.985507246376812,
+    "cliffs_delta": 0.30434782608695654,
+    "wilcoxon_p": 3.314661481047892e-14
+   }
+  },
+  "proposed_vs_fedavg": {
+   "treatment": "proposed",
+   "control": "fedavg",
+   "n_configurations": 276,
+   "accuracy": {
+    "mean_difference": 0.026775362318840586,
+    "median_difference": 0.00666666666666671,
+    "std": 0.04884471644006823,
+    "better_pct": 61.59420289855072,
+    "tied_pct": 11.231884057971014,
+    "worse_pct": 27.173913043478258,
+    "cliffs_delta": 0.3442028985507246,
+    "wilcoxon_p": 3.7010542878020346e-16
+   },
+   "precision": {
+    "mean_difference": 0.0026851056361398254,
+    "median_difference": -0.0016422362772107735,
+    "std": 0.07192135694067082,
+    "better_pct": 37.31884057971014,
+    "tied_pct": 7.246376811594203,
+    "worse_pct": 55.434782608695656,
+    "cliffs_delta": -0.18115942028985507,
+    "wilcoxon_p": 0.0001030584965949865
+   },
+   "recall": {
+    "mean_difference": 0.03975845410628019,
+    "median_difference": 0.00666666666666671,
+    "std": 0.10723156303107016,
+    "better_pct": 52.17391304347826,
+    "tied_pct": 10.144927536231885,
+    "worse_pct": 37.68115942028986,
+    "cliffs_delta": 0.14492753623188406,
+    "wilcoxon_p": 5.017537453842465e-07
+   },
+   "f1": {
+    "mean_difference": 0.04118177587690144,
+    "median_difference": 0.007636411275157129,
+    "std": 0.07478699721861662,
+    "better_pct": 62.31884057971014,
+    "tied_pct": 6.521739130434782,
+    "worse_pct": 31.15942028985507,
+    "cliffs_delta": 0.3115942028985507,
+    "wilcoxon_p": 5.1670733013633513e-14
+   }
+  },
+  "proposed_vs_centralized": {
+   "treatment": "proposed",
+   "control": "centralized",
+   "n_configurations": 276,
+   "accuracy": {
+    "mean_difference": 0.002101449275362316,
+    "median_difference": -0.00666666666666671,
+    "std": 0.04976157470462408,
+    "better_pct": 32.608695652173914,
+    "tied_pct": 6.521739130434782,
+    "worse_pct": 60.86956521739131,
+    "cliffs_delta": -0.2826086956521739,
+    "wilcoxon_p": 0.011983062424254596
+   },
+   "precision": {
+    "mean_difference": 0.019572061451925537,
+    "median_difference": 0.022312898478315968,
+    "std": 0.0400196292932922,
+    "better_pct": 69.20289855072464,
+    "tied_pct": 1.8115942028985508,
+    "worse_pct": 28.985507246376812,
+    "cliffs_delta": 0.40217391304347827,
+    "wilcoxon_p": 2.6434823510320525e-14
+   },
+   "recall": {
+    "mean_difference": -0.010603864734299515,
+    "median_difference": -0.026666666666666616,
+    "std": 0.11511451339032071,
+    "better_pct": 27.898550724637683,
+    "tied_pct": 3.985507246376811,
+    "worse_pct": 68.11594202898551,
+    "cliffs_delta": -0.40217391304347827,
+    "wilcoxon_p": 1.0659156777090166e-05
+   },
+   "f1": {
+    "mean_difference": 0.0008197842816427636,
+    "median_difference": -0.011829636866146465,
+    "std": 0.09073603342739212,
+    "better_pct": 33.33333333333333,
+    "tied_pct": 1.0869565217391304,
+    "worse_pct": 65.57971014492753,
+    "cliffs_delta": -0.322463768115942,
+    "wilcoxon_p": 0.0004831273556947115
+   }
+  }
+ },
+ "cell_level_intervals": {
+  "trust_only_vs_fedavg": {
+   "units": 92,
+   "metric": "f1",
+   "mean_difference": 0.00922901512146026,
+   "ci95": [
+    0.005005633436915978,
+    0.013452396806004543
+   ],
+   "largest_absolute_bound": 0.013452396806004543,
+   "wilcoxon_p": 6.620946699749946e-05,
+   "caveat": "the 92 cells share one 1,000-record dataset and one fixed 150-record test split, so this interval is narrower than a truly independent sample would give; it is a descriptive bound, not a pre-registered equivalence test"
+  },
+  "proposed_vs_trust_only": {
+   "units": 92,
+   "metric": "f1",
+   "mean_difference": 0.03195276075544117,
+   "ci95": [
+    0.021742473551722038,
+    0.0421630479591603
+   ],
+   "largest_absolute_bound": 0.0421630479591603,
+   "wilcoxon_p": 2.6914138427059005e-07,
+   "caveat": "the 92 cells share one 1,000-record dataset and one fixed 150-record test split, so this interval is narrower than a truly independent sample would give; it is a descriptive bound, not a pre-registered equivalence test"
+  },
+  "proposed_vs_fedavg": {
+   "units": 92,
+   "metric": "f1",
+   "mean_difference": 0.04118177587690144,
+   "ci95": [
+    0.028520504133467475,
+    0.0538430476203354
+   ],
+   "largest_absolute_bound": 0.0538430476203354,
+   "wilcoxon_p": 1.6733915482212927e-07,
+   "caveat": "the 92 cells share one 1,000-record dataset and one fixed 150-record test split, so this interval is narrower than a truly independent sample would give; it is a descriptive bound, not a pre-registered equivalence test"
+  },
+  "proposed_vs_centralized": {
+   "units": 92,
+   "metric": "f1",
+   "mean_difference": 0.000819784281642774,
+   "ci95": [
+    -0.01229880167580354,
+    0.013938370239089087
+   ],
+   "largest_absolute_bound": 0.013938370239089087,
+   "wilcoxon_p": 0.3341984514847903,
+   "caveat": "the 92 cells share one 1,000-record dataset and one fixed 150-record test split, so this interval is narrower than a truly independent sample would give; it is a descriptive bound, not a pre-registered equivalence test"
+  }
+ },
+ "equivalence_bound_vs_centralized": {
+  "units": 92,
+  "metric": "f1",
+  "mean_difference": 0.000819784281642774,
+  "ci95": [
+   -0.01229880167580354,
+   0.013938370239089087
+  ],
+  "largest_absolute_bound": 0.013938370239089087,
+  "wilcoxon_p": 0.3341984514847903,
+  "caveat": "the 92 cells share one 1,000-record dataset and one fixed 150-record test split, so this interval is narrower than a truly independent sample would give; it is a descriptive bound, not a pre-registered equivalence test"
+ }
+}
